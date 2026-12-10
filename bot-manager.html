@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<!-- Garland Bot Manager — v1.3.2 — Single file, works offline. See README.md and API.md for honest limits. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garland Bot Manager — YouTube / Kick / Discord</title>
+<style>
+  :root {
+    --navy: #14365d; --teal: #0f766e; --teal-dark: #0b5e57; --gold: #f5b301;
+    --gold-soft: #fff3c4; --sky: #e8f4fd; --ink: #1a2433; --muted: #4b5b6b;
+    --card: #ffffff; --red: #c62828; --green: #2e7d32; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.55;
+    color: var(--ink); background: linear-gradient(180deg, #eef6f6 0%, #fdf6dd 100%);
+    margin: 0; padding: 0 0 84px; }
+  header { background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+    color: #fff; padding: 28px 20px 24px; text-align: center; }
+  header h1 { font-size: 26px; margin: 0 0 6px; }
+  header p { margin: 0 auto; max-width: 680px; font-size: 18px; opacity: .95; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+  h2 { font-size: 22px; color: var(--navy); margin: 30px 0 10px;
+    border-bottom: 4px solid var(--gold); padding-bottom: 6px; }
+  h3 { font-size: 20px; color: var(--navy); margin: 0 0 6px; }
+  .note { background: var(--gold-soft); border: 3px solid var(--gold); border-radius: var(--radius);
+    padding: 16px 18px; font-size: 18px; }
+  .card { background: var(--card); border: 3px solid var(--navy); border-radius: var(--radius);
+    padding: 20px 18px; margin: 14px 0; box-shadow: 0 4px 14px rgba(20,54,93,.12); }
+  .card p { margin: 6px 0; }
+  .card .muted { color: var(--muted); }
+  button { font-family: inherit; font-size: 18px; font-weight: 700; padding: 14px 22px;
+    border-radius: 14px; border: 3px solid var(--navy); background: var(--teal); color: #fff;
+    cursor: pointer; box-shadow: 0 3px 0 var(--navy); margin: 4px 4px 4px 0; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button.gold { background: var(--gold); color: var(--navy); }
+  button.ghost { background: #fff; color: var(--navy); }
+  button.off { background: #78909c; }
+  button.small { font-size: 16px; padding: 10px 16px; min-height: 48px; }
+  .pill { display: inline-block; font-weight: 800; font-size: 17px; padding: 6px 14px;
+    border-radius: 999px; background: #e8f5e9; color: var(--green); border: 3px solid var(--green); }
+  .pill.off { background: #eceff1; color: var(--muted); border-color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .row .grow { flex: 1; min-width: 200px; }
+  input[type="text"], select { font-family: inherit; font-size: 18px; padding: 12px 14px;
+    border: 3px solid var(--navy); border-radius: 12px; width: 100%; background: #fff; color: var(--ink); }
+  .field { margin: 12px 0; }
+  .field label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  #app-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; background: #14365d;
+    color: #fff; font-size: 17px; font-weight: 700; border-radius: 999px; padding: 10px 18px;
+    display: none; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,.3); max-width: 92vw; text-align: center; }
+  .app-header { max-width: 960px; margin: 0 auto; padding: 14px 16px 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-header .brand { font-weight: 800; font-size: 18px; letter-spacing: 1px; color: #0f766e; }
+  .app-header .app-name { font-weight: 700; font-size: 18px; }
+  .version-badge { display: inline-block; background: #14365d; color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+  .settings-btn { margin-left: auto; background: #fff !important; color: #14365d !important;
+    border: 2px solid #14365d !important; font-size: 16px; font-weight: 700; padding: 8px 14px;
+    min-height: 44px; border-radius: 12px; box-shadow: none; }
+  .app-page { display: none; }
+  .app-page.active { display: block; }
+  .app-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 960px;
+    background: #14365d; display: flex; gap: 4px; padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+    z-index: 50; box-shadow: 0 -4px 16px rgba(0,0,0,.25); border-radius: 16px 16px 0 0; }
+  .app-nav button { flex: 1; background: transparent; border: 2px solid transparent; color: #cfe3e3;
+    font-size: 15px; font-weight: 700; padding: 12px 4px; min-height: 56px; border-radius: 12px; margin: 0; box-shadow: none; }
+  .app-nav button.active { background: #f5b301; color: #14365d; border-color: #f5b301; }
+  .back-btn { background: #fff !important; color: #14365d !important; border: 2px solid #14365d !important;
+    font-size: 18px; padding: 12px 18px; min-height: 56px; margin: 12px 0; }
+  .hint-box { background: #e8f4fd; border: 2px solid #0f766e; border-radius: 14px; padding: 12px 14px; font-size: 17px; margin: 12px 0; }
+  .why-card { background: linear-gradient(135deg, #14365d, #0f766e); color: #fff; border-radius: 18px; padding: 18px; margin: 16px 0; box-shadow: 0 4px 14px rgba(20,54,93,.25); }
+  .why-card h3 { color: #ffcd00; margin-top: 0; }
+  .why-card p, .why-card li { color: #fff; font-size: 17px; }
+  .why-card ul { margin: 8px 0; padding-left: 22px; }
+  .big-number { font-size: 34px; font-weight: 800; color: var(--navy); }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 14px 0; }
+  .stat { background: #fff; border: 3px solid var(--navy); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .stat .label { color: var(--muted); font-size: 17px; }
+  .reply-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-bottom: 2px solid #e0e7ea; }
+  .reply-row:last-child { border-bottom: none; }
+  .reply-row .cmd { font-weight: 800; color: var(--navy); min-width: 90px; }
+  .reply-row .txt { flex: 1; min-width: 180px; }
+  .chat-box { background: #0f2438; color: #e8f4fd; border-radius: var(--radius); padding: 16px; min-height: 220px; max-height: 340px; overflow-y: auto; }
+  .chat-box p { margin: 8px 0; }
+  .chat-box .user { color: #ffcd00; font-weight: 700; }
+  .chat-box .bot { color: #4dd0c4; font-weight: 700; }
+  .chat-box .sys { color: #90a4ae; }
+  table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 2px solid #e0e7ea; }
+  th { color: var(--navy); }
+  footer { font-size: 18px; color: var(--muted); margin-top: 36px; border-top: 2px solid #cfd8dc; padding-top: 14px; }
+  body.large-text { font-size: 21px; }
+  body.large-text button, body.large-text input[type="text"], body.large-text select { font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="app-header"><span class="brand">GARLAND</span><span class="app-name">Bot Manager</span><span class="version-badge">v1.3.2</span><button type="button" class="settings-btn" onclick="showAppPage('settings')" aria-label="Settings and privacy">&#9881;&#65038; Settings</button></div>
+<header>
+  <h1>Garland Bot Manager</h1>
+  <p>One phone dashboard for your YouTube, Kick, and Discord stream bots — replies, settings, and a practice chat.</p>
+</header>
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="app-page active" id="page-home">
+  <p class="note"><strong>Today at a glance:</strong> 2 of 3 bots are switched on. The bots answered 148 messages today, and the most-used command is <strong>!hello</strong>. Everything below is on this one screen.</p>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="big-number" id="homeBotsOn">2 of 3</div><div class="label">Bots switched on</div></div>
+    <div class="stat"><div class="big-number" id="homeMsgs">148</div><div class="label">Messages answered today</div></div>
+    <div class="stat"><div class="big-number" id="homeCmds">5</div><div class="label">Commands set up</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Your bots</h3>
+    <p><span class="pill" id="homeYtPill">YouTube — ON</span> <span class="pill" id="homeKickPill">Kick — ON</span> <span class="pill off" id="homeDcPill">Discord — OFF</span></p>
+    <p class="muted">Tap a bot to switch it on or off, or open the Bots page to change its replies.</p>
+    <div class="row">
+      <button type="button" onclick="showAppPage('bots')">Open Bots</button>
+      <button type="button" class="gold" onclick="showAppPage('chat')">Try the practice chat</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Most-used commands</h3>
+    <table>
+      <tr><th>Command</th><th>Used today</th><th>Platforms</th></tr>
+      <tr><td><strong>!hello</strong></td><td>64</td><td>YouTube, Kick, Discord</td></tr>
+      <tr><td><strong>!song</strong></td><td>41</td><td>YouTube, Kick</td></tr>
+      <tr><td><strong>!socials</strong></td><td>28</td><td>YouTube, Kick, Discord</td></tr>
+      <tr><td><strong>!uptime</strong></td><td>15</td><td>YouTube, Kick</td></tr>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="small" onclick="showAppPage('bots')">See all commands</button>
+      <button type="button" class="small ghost" id="refreshStatsBtn" onclick="refreshStats()">Refresh stats</button>
+    </div>
+  </div>
+
+  <div class="why-card"><h3>Why this manager?</h3><ul>
+    <li>One screen for three bots instead of three different dashboards.</li>
+    <li>Works offline — no internet needed, nothing sent anywhere.</li>
+    <li>One-off price — no subscription, no account.</li>
+    <li>Practice chat built in — try your commands before you go live.</li>
+  </ul></div>
+</div>
+
+<!-- ============ BOTS ============ -->
+<div class="app-page" id="page-bots">
+  <button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button>
+  <p class="hint-box">Tip: switch a bot on or off, and tap "Edit" to change what it replies. Changes stay on this device.</p>
+  <h2>Bots</h2>
+
+  <div class="card" id="card-youtube">
+    <div class="row"><div class="grow"><h3>YouTube bot</h3>
+    <p class="muted">Answers live chat on your YouTube streams. Channel: Garland Streams.</p></div>
+    <span class="pill" id="pill-youtube">ON</span></div>
+    <div class="row">
+      <button type="button" id="toggle-youtube" onclick="toggleBot('youtube')">Switch OFF</button>
+      <button type="button" class="ghost" onclick="showReplies('youtube')">View replies</button>
+    </div>
+  </div>
+
+  <div class="card" id="card-kick">
+    <div class="row"><div class="grow"><h3>Kick bot</h3>
+    <p class="muted">Answers chat on your Kick streams. Channel: garlandstreams.</p></div>
+    <span class="pill" id="pill-kick">ON</span></div>
+    <div class="row">
+      <button type="button" id="toggle-kick" onclick="toggleBot('kick')">Switch OFF</button>
+      <button type="button" class="ghost" onclick="showReplies('kick')">View replies</button>
+    </div>
+  </div>
+
+  <div class="card" id="card-discord">
+    <div class="row"><div class="grow"><h3>Discord bot</h3>
+    <p class="muted">Answers commands in your Discord server. Server: Garland Community.</p></div>
+    <span class="pill off" id="pill-discord">OFF</span></div>
+    <div class="row">
+      <button type="button" id="toggle-discord" onclick="toggleBot('discord')">Switch ON</button>
+      <button type="button" class="ghost" onclick="showReplies('discord')">View replies</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Replies — <span id="repliesTitle">YouTube</span></h3>
+    <p class="muted">Tap "Edit" next to a reply to change the words, then tap "Save". The practice chat uses these replies.</p>
+    <div id="replyList"></div>
+    <div class="field"><label for="newCmd">Add a command</label>
+      <input type="text" id="newCmd" placeholder="!newcommand">
+    </div>
+    <div class="field"><label for="newReply">Reply for the new command</label>
+      <input type="text" id="newReply" placeholder="What the bot should say">
+    </div>
+    <button type="button" id="addCmdBtn" onclick="addCommand()">Add command</button>
+    <p id="addCmdNote" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- ============ SAMPLE CHAT ============ -->
+<div class="app-page" id="page-chat">
+  <button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button>
+  <p class="hint-box">Tip: this is a practice chat on this device only — it does not connect to YouTube, Kick, or Discord. Type a command like <strong>!hello</strong> and tap Send.</p>
+  <h2>Practice chat</h2>
+  <div class="card">
+    <div class="field"><label for="chatPlatform">Practice as</label>
+      <select id="chatPlatform" onchange="changeChatPlatform()">
+        <option value="youtube" selected>YouTube chat</option>
+        <option value="kick">Kick chat</option>
+        <option value="discord">Discord server</option>
+      </select>
+    </div>
+    <div class="chat-box" id="chatBox" aria-live="polite">
+      <p><span class="sys">Practice chat started. This chat is only on this device — nothing is sent to any platform.</span></p>
+      <p><span class="user">moelzy_fan:</span> !hello</p>
+      <p><span class="bot">GarlandBot:</span> G'day! Welcome to the stream — glad you're here.</p>
+    </div>
+    <div class="field"><label for="chatInput">Type a message or command</label>
+      <input type="text" id="chatInput" placeholder="Try !hello, !song, !socials, !uptime or !help">
+    </div>
+    <div class="row">
+      <button type="button" id="sendChatBtn" onclick="sendChat()">Send</button>
+      <button type="button" class="ghost" id="clearChatBtn" onclick="clearChat()">Clear chat</button>
+    </div>
+    <p class="muted">Quick try: <button type="button" class="small" onclick="quickChat('!hello')">!hello</button>
+    <button type="button" class="small" onclick="quickChat('!song')">!song</button>
+    <button type="button" class="small" onclick="quickChat('!socials')">!socials</button>
+    <button type="button" class="small" onclick="quickChat('!uptime')">!uptime</button></p>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="app-page" id="page-settings">
+  <button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button>
+  <p class="hint-box">Tip: settings stay on this device only. Nothing is sent anywhere. Your own account details and API keys go in config.example.json — never in this page.</p>
+  <h2>Settings &amp; Privacy</h2>
+  <div class="card">
+    <h3>Bot settings</h3>
+    <div class="field"><label for="cmdPrefix">Command prefix</label>
+      <select id="cmdPrefix" onchange="changePrefix()">
+        <option value="!" selected>! (for example !hello)</option>
+        <option value="?">? (for example ?hello)</option>
+        <option value="/">/ (for example /hello)</option>
+      </select>
+    </div>
+    <div class="field"><label for="replyDelay">Reply delay</label>
+      <select id="replyDelay" onchange="changeDelay()">
+        <option value="0" selected>Instant</option>
+        <option value="1">1 second</option>
+        <option value="2">2 seconds</option>
+      </select>
+    </div>
+    <p id="botSettingsNote" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" id="allOnBtn" onclick="setAllBots(true)">Switch all bots ON</button>
+      <button type="button" class="ghost" id="allOffBtn" onclick="setAllBots(false)">Switch all bots OFF</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Display</h3>
+    <div class="row">
+      <button type="button" id="voiceBtn" onclick="toggleVoice()">Voice: ON</button>
+      <button type="button" id="largeTextBtn" onclick="toggleLargeText()">Bigger text</button>
+    </div>
+    <p class="muted">Voice reads bot replies aloud using your device's own speech, if it has it. The words are always on the screen too.</p>
+  </div>
+  <div class="card">
+    <h3>Privacy</h3>
+    <p class="muted">No account. No tracking. Nothing is uploaded or shared. The channels, servers, commands, and stats in this app are sample data — replace them with your own. Full details are in PRIVACY.md, and the correct APIs and what you need to go live are in API.md.</p>
+    <div class="row">
+      <button type="button" class="ghost" id="resetBtn" onclick="resetApp()">Reset to sample data</button>
+      <button type="button" class="ghost" onclick="showAppPage('help')">Help &amp; Privacy</button>
+    </div>
+  </div>
+  <footer>Garland Bot Manager v1.3.2 — Garland. Works offline. See README.md and API.md for honest limits.</footer>
+</div>
+
+<!-- ============ HELP ============ -->
+<div class="app-page" id="page-help">
+  <button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button>
+  <p class="hint-box">Tip: this page explains how to use the manager and what you need to go live.</p>
+  <h2>Help &amp; Privacy</h2>
+  <div class="card">
+    <h3>How to use it</h3>
+    <p><strong>Home</strong> shows today's totals and which bots are on.</p>
+    <p><strong>Bots</strong> switches bots on or off and lets you view and edit their replies.</p>
+    <p><strong>Practice chat</strong> lets you try commands on this device only — it does not connect to any platform.</p>
+    <p><strong>Settings</strong> changes the command prefix, reply delay, voice, and text size.</p>
+  </div>
+  <div class="card">
+    <h3>Going live — what you need</h3>
+    <p class="muted">This app on its own does not connect to YouTube, Kick, or Discord. To go live you need your own account on each platform and your own API key or bot token (see API.md for the correct APIs). Put your own details in a copy of config.example.json — never share your keys with anyone, and never put a real key in a public page.</p>
+    <button type="button" onclick="showToast('API.md lists the correct APIs: YouTube Data API v3, Twitch IRC / Helix, and the Discord Gateway.')">What APIs do I need?</button>
+  </div>
+  <div class="card">
+    <h3>Privacy</h3>
+    <p class="muted">This app works offline. Nothing you tap or type is sent anywhere, and there is no account. The channels, servers, commands, and stats shown are sample data — replace them with your own before you go live. Full details are in PRIVACY.md.</p>
+    <button type="button" class="ghost" onclick="showAppPage('settings')">Open Settings &amp; Privacy</button>
+  </div>
+</div>
+
+</main>
+<nav class="app-nav" aria-label="Main navigation">
+  <button type="button" data-page="home" class="active" onclick="showAppPage('home')">Home</button>
+  <button type="button" data-page="bots" onclick="showAppPage('bots')">Bots</button>
+  <button type="button" data-page="chat" onclick="showAppPage('chat')">Practice chat</button>
+  <button type="button" data-page="settings" onclick="showAppPage('settings')">Settings</button>
+  <button type="button" data-page="help" onclick="showAppPage('help')">Help</button>
+</nav>
+<div id="app-toast" role="status" aria-live="polite"></div>
+
+<script>
+var voiceOn = true;
+var largeText = false;
+var prefix = '!';
+var replyDelay = 0;
+var toastTimer = null;
+var msgCount = 148;
+
+var botState = { youtube: true, kick: true, discord: false };
+var botNames = { youtube: 'YouTube', kick: 'Kick', discord: 'Discord' };
+var replies = {
+  youtube: [
+    { cmd: '!hello', text: "G'day! Welcome to the stream — glad you're here." },
+    { cmd: '!song', text: 'Now playing: a chilled Aussie playlist — request a song with !request.' },
+    { cmd: '!socials', text: 'Find me on YouTube, Kick and Discord — links in the channel description.' },
+    { cmd: '!uptime', text: 'We have been live for 1 hour 24 minutes. Thanks for hanging around!' },
+    { cmd: '!help', text: 'Try !hello, !song, !socials or !uptime.' }
+  ],
+  kick: [
+    { cmd: '!hello', text: "G'day! Welcome to the Kick stream — glad you're here." },
+    { cmd: '!song', text: 'Now playing: a chilled Aussie playlist — request a song with !request.' },
+    { cmd: '!socials', text: 'Find me on YouTube, Kick and Discord — links in the channel description.' },
+    { cmd: '!uptime', text: 'We have been live for 1 hour 24 minutes. Thanks for hanging around!' },
+    { cmd: '!help', text: 'Try !hello, !song, !socials or !uptime.' }
+  ],
+  discord: [
+    { cmd: '!hello', text: "G'day! Welcome to the Garland Community server." },
+    { cmd: '!socials', text: 'Find me on YouTube, Kick and Discord — links in the channel description.' },
+    { cmd: '!rules', text: 'Be kind, no spam, no spoilers without a warning. Mods have the final say.' },
+    { cmd: '!help', text: 'Try !hello, !socials or !rules.' }
+  ]
+};
+var currentBot = 'youtube';
+var defaultReplies = JSON.parse(JSON.stringify(replies));
+
+function showAppPage(name) {
+  var pages = document.querySelectorAll('.app-page');
+  for (var i = 0; i < pages.length; i++) { pages[i].classList.remove('active'); }
+  var page = document.getElementById('page-' + name);
+  if (page) { page.classList.add('active'); }
+  var navBtns = document.querySelectorAll('.app-nav button');
+  for (var j = 0; j < navBtns.length; j++) {
+    if (navBtns[j].getAttribute('data-page') === name) { navBtns[j].classList.add('active'); }
+    else { navBtns[j].classList.remove('active'); }
+  }
+}
+
+function showToast(msg) {
+  var t = document.getElementById('app-toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  if (toastTimer) { clearTimeout(toastTimer); }
+  toastTimer = setTimeout(function () { t.style.display = 'none'; }, 3000);
+  speak(msg);
+}
+
+function speak(text) {
+  if (!voiceOn) { return; }
+  try {
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) { /* speech is optional; words stay on screen */ }
+}
+
+function updateHomePills() {
+  var on = 0;
+  var keys = ['youtube', 'kick', 'discord'];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var pill = document.getElementById('pill-' + k);
+    var homePill = document.getElementById({ youtube: 'homeYtPill', kick: 'homeKickPill', discord: 'homeDcPill' }[k]);
+    var toggleBtn = document.getElementById('toggle-' + k);
+    if (botState[k]) {
+      on++;
+      if (pill) { pill.textContent = 'ON'; pill.classList.remove('off'); }
+      if (homePill) { homePill.textContent = botNames[k] + ' — ON'; homePill.classList.remove('off'); }
+      if (toggleBtn) { toggleBtn.textContent = 'Switch OFF'; }
+    } else {
+      if (pill) { pill.textContent = 'OFF'; pill.classList.add('off'); }
+      if (homePill) { homePill.textContent = botNames[k] + ' — OFF'; homePill.classList.add('off'); }
+      if (toggleBtn) { toggleBtn.textContent = 'Switch ON'; }
+    }
+  }
+  document.getElementById('homeBotsOn').textContent = on + ' of 3';
+}
+
+function toggleBot(key) {
+  botState[key] = !botState[key];
+  updateHomePills();
+  showToast(botNames[key] + ' bot switched ' + (botState[key] ? 'ON.' : 'OFF.'));
+}
+
+function setAllBots(on) {
+  botState.youtube = on; botState.kick = on; botState.discord = on;
+  updateHomePills();
+  showToast(on ? 'All bots switched ON.' : 'All bots switched OFF.');
+}
+
+function showReplies(key) {
+  currentBot = key;
+  document.getElementById('repliesTitle').textContent = botNames[key];
+  renderReplies();
+  showAppPage('bots');
+}
+
+function renderReplies() {
+  var list = document.getElementById('replyList');
+  list.innerHTML = '';
+  var items = replies[currentBot];
+  for (var i = 0; i < items.length; i++) {
+    (function (idx) {
+      var row = document.createElement('div');
+      row.className = 'reply-row';
+      var cmd = document.createElement('span');
+      cmd.className = 'cmd';
+      cmd.textContent = items[idx].cmd;
+      var txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = items[idx].text;
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'small';
+      editBtn.textContent = 'Edit';
+      editBtn.onclick = function () { editReply(idx, row, txt, editBtn); };
+      row.appendChild(cmd); row.appendChild(txt); row.appendChild(editBtn);
+      list.appendChild(row);
+    })(i);
+  }
+  var total = replies.youtube.length + replies.kick.length + replies.discord.length;
+  document.getElementById('homeCmds').textContent = String(total);
+}
+
+function editReply(idx, row, txtSpan, editBtn) {
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.value = replies[currentBot][idx].text;
+  input.setAttribute('aria-label', 'Edit reply for ' + replies[currentBot][idx].cmd);
+  var saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.className = 'small gold';
+  saveBtn.textContent = 'Save';
+  saveBtn.onclick = function () {
+    var val = input.value.trim();
+    if (!val) { showToast('Reply cannot be empty.'); return; }
+    replies[currentBot][idx].text = val;
+    renderReplies();
+    showToast('Reply saved for ' + replies[currentBot][idx].cmd + ' on ' + botNames[currentBot] + '.');
+  };
+  row.replaceChild(input, txtSpan);
+  row.replaceChild(saveBtn, editBtn);
+  input.focus();
+}
+
+function addCommand() {
+  var cmdInput = document.getElementById('newCmd');
+  var replyInput = document.getElementById('newReply');
+  var cmd = cmdInput.value.trim();
+  var reply = replyInput.value.trim();
+  var note = document.getElementById('addCmdNote');
+  if (!cmd || !reply) { note.textContent = 'Type both a command and a reply first.'; showToast('Type both a command and a reply first.'); return; }
+  if (cmd.charAt(0) !== prefix) { cmd = prefix + cmd; }
+  replies[currentBot].push({ cmd: cmd, text: reply });
+  cmdInput.value = ''; replyInput.value = '';
+  note.textContent = 'Added ' + cmd + ' to ' + botNames[currentBot] + '.';
+  renderReplies();
+  showToast('Command added: ' + cmd + ' on ' + botNames[currentBot] + '.');
+}
+
+function changeChatPlatform() {
+  var sel = document.getElementById('chatPlatform');
+  var key = sel.value;
+  var box = document.getElementById('chatBox');
+  var p = document.createElement('p');
+  var span = document.createElement('span');
+  span.className = 'sys';
+  span.textContent = 'Now practising as ' + botNames[key] + ' chat.';
+  p.appendChild(span);
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
+  showToast('Practice chat switched to ' + botNames[key] + '.');
+}
+
+function findReply(platform, text) {
+  var list = replies[platform] || [];
+  var lower = text.trim().toLowerCase();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].cmd.toLowerCase() === lower) { return list[i].text; }
+  }
+  return null;
+}
+
+function addChatLine(who, text) {
+  var box = document.getElementById('chatBox');
+  var p = document.createElement('p');
+  var span = document.createElement('span');
+  span.className = who === 'bot' ? 'bot' : 'user';
+  span.textContent = who === 'bot' ? 'GarlandBot:' : 'you:';
+  p.appendChild(span);
+  p.appendChild(document.createTextNode(' ' + text));
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendChat() {
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text) { showToast('Type a message first, then tap Send.'); return; }
+  input.value = '';
+  addChatLine('user', text);
+  var platform = document.getElementById('chatPlatform').value;
+  var reply = null;
+  if (text.charAt(0) === prefix) { reply = findReply(platform, text.split(' ')[0]); }
+  var respond = function () {
+    if (!botState[platform]) {
+      addChatLine('bot', 'That bot is switched OFF right now — switch it on from the Bots page to get replies.');
+    } else if (reply) {
+      addChatLine('bot', reply);
+      msgCount++;
+      document.getElementById('homeMsgs').textContent = String(msgCount);
+    } else if (text.charAt(0) === prefix) {
+      addChatLine('bot', 'I do not know that command yet. Try ' + prefix + 'help, or add it on the Bots page.');
+    } else {
+      addChatLine('bot', 'Thanks for chatting! Try a command like ' + prefix + 'hello.');
+    }
+  };
+  if (replyDelay > 0) { setTimeout(respond, replyDelay * 1000); } else { respond(); }
+}
+
+function quickChat(text) {
+  document.getElementById('chatInput').value = text;
+  sendChat();
+}
+
+function clearChat() {
+  var box = document.getElementById('chatBox');
+  box.innerHTML = '';
+  var p = document.createElement('p');
+  var span = document.createElement('span');
+  span.className = 'sys';
+  span.textContent = 'Practice chat cleared. This chat is only on this device — nothing is sent to any platform.';
+  p.appendChild(span);
+  box.appendChild(p);
+  showToast('Practice chat cleared.');
+}
+
+function refreshStats() {
+  showToast('Stats refreshed — 148 messages answered today, most-used command !hello.');
+}
+
+function changePrefix() {
+  var sel = document.getElementById('cmdPrefix');
+  prefix = sel.value;
+  document.getElementById('botSettingsNote').textContent = 'Command prefix changed to "' + prefix + '". Try ' + prefix + 'hello in the practice chat.';
+  showToast('Command prefix changed to "' + prefix + '".');
+}
+
+function changeDelay() {
+  var sel = document.getElementById('replyDelay');
+  replyDelay = parseInt(sel.value, 10);
+  document.getElementById('botSettingsNote').textContent = replyDelay === 0 ? 'Replies are instant.' : 'Bot replies after ' + replyDelay + (replyDelay === 1 ? ' second.' : ' seconds.');
+  showToast(replyDelay === 0 ? 'Replies are instant.' : 'Bot replies after ' + replyDelay + ' second' + (replyDelay === 1 ? '.' : 's.'));
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  document.getElementById('voiceBtn').textContent = voiceOn ? 'Voice: ON' : 'Voice: OFF';
+  showToast(voiceOn ? 'Voice read-aloud turned on.' : 'Voice read-aloud turned off.');
+}
+
+function toggleLargeText() {
+  largeText = !largeText;
+  if (largeText) { document.body.classList.add('large-text'); } else { document.body.classList.remove('large-text'); }
+  document.getElementById('largeTextBtn').textContent = largeText ? 'Normal text' : 'Bigger text';
+  showToast(largeText ? 'Bigger text turned on.' : 'Normal text size restored.');
+}
+
+function resetApp() {
+  replies = JSON.parse(JSON.stringify(defaultReplies));
+  botState.youtube = true; botState.kick = true; botState.discord = false;
+  prefix = '!'; replyDelay = 0; voiceOn = true; largeText = false; msgCount = 148;
+  document.body.classList.remove('large-text');
+  document.getElementById('cmdPrefix').value = '!';
+  document.getElementById('replyDelay').value = '0';
+  document.getElementById('voiceBtn').textContent = 'Voice: ON';
+  document.getElementById('largeTextBtn').textContent = 'Bigger text';
+  document.getElementById('homeMsgs').textContent = '148';
+  document.getElementById('botSettingsNote').textContent = '';
+  updateHomePills();
+  renderReplies();
+  showToast('Reset to the sample data.');
+}
+
+updateHomePills();
+renderReplies();
+</script>
+</body>
+</html>
