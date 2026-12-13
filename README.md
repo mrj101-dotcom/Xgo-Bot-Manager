@@ -1,4 +1,4 @@
-# Garland Bot Manager
+# Xgo Bot Manager
 
 **Price: US$49, one-off.**
 
@@ -24,7 +24,7 @@ Open `bot-manager.html` in a web browser. No install. No account. No internet ne
 
 - **Practice chat only — it does not connect to any platform.** The practice chat runs on this device only. It does not connect to YouTube, Kick, Discord, or Twitch, does not read real chat, and does not reply to real viewers.
 - **Needs your own account and API key to go live.** To make a bot answer real chat you need your own account on each platform and your own API key or bot token. See `API.md` for the correct APIs. No keys, tokens, or accounts are included in this pack, and the placeholders in `config.example.json` are empty on purpose.
-- **Sample data only.** The channel names (Garland Streams, garlandstreams), server name (Garland Community), commands, replies, and stats (148 messages, most-used `!hello`) are made-up sample data. Replace them with your own before you go live.
+- **Sample data only.** The channel names (Xgo Streams, garlandstreams), server name (Xgo Community), commands, replies, and stats (148 messages, most-used `!hello`) are made-up sample data. Replace them with your own before you go live.
 - **Simple keyword commands, not real AI.** The bots answer exact commands from the list. They do not understand free-form questions, take bookings or payments, or check stock, prices, or availability.
 - **It does not save anything online.** Nothing is uploaded, stored online, or shared. Entries stay on your own device.
 - **Keep your keys secret.** Never paste a real API key or bot token into a public page, a shared file, or this HTML file if you publish it. Use your provider's dashboard or an environment variable, and follow each platform's rules and rate limits.
@@ -98,7 +98,7 @@ A web browser. That is all, to use the manager and practice chat. To go live, th
 
 ## Version notes — v1.3.0 (Dec 2026)
 
-- **v1.3.0:** First release, built to the v1.3.0 standard: clean professional design with the consistent navy / teal / gold style shared across Garland apps, 18px body text, separate pages, bottom navigation, Settings & Privacy page, and every button tested working.
+- **v1.3.0:** First release, built to the v1.3.0 standard: clean professional design with the consistent navy / teal / gold style shared across Xgo apps, 18px body text, separate pages, bottom navigation, Settings & Privacy page, and every button tested working.
 - All buttons tested working, with instant replies and no outside requests.
 - Wording audited: no claim of a live connection to any platform, no real keys included, and no claim to beat any big platform on capability. What is real and what is not is stated above.
 

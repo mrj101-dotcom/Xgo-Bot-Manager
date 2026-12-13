@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Garland Bot Manager — v1.3.2 — Single file, works offline. See README.md and API.md for honest limits. -->
+<!-- Xgo Bot Manager — v1.3.2 — Single file, works offline. See README.md and API.md for honest limits. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garland Bot Manager — YouTube / Kick / Discord</title>
+<title>Xgo Bot Manager — YouTube / Kick / Discord</title>
 <style>
   :root {
     --navy: #14365d; --teal: #0f766e; --teal-dark: #0b5e57; --gold: #f5b301;
@@ -93,9 +93,9 @@
 </style>
 </head>
 <body>
-<div class="app-header"><span class="brand">GARLAND</span><span class="app-name">Bot Manager</span><span class="version-badge">v1.3.2</span><button type="button" class="settings-btn" onclick="showAppPage('settings')" aria-label="Settings and privacy">&#9881;&#65038; Settings</button></div>
+<div class="app-header"><span class="brand">XGO</span><span class="app-name">Bot Manager</span><span class="version-badge">v1.3.2</span><button type="button" class="settings-btn" onclick="showAppPage('settings')" aria-label="Settings and privacy">&#9881;&#65038; Settings</button></div>
 <header>
-  <h1>Garland Bot Manager</h1>
+  <h1>Xgo Bot Manager</h1>
   <p>One phone dashboard for your YouTube, Kick, and Discord stream bots — replies, settings, and a practice chat.</p>
 </header>
 <main>
@@ -151,7 +151,7 @@
 
   <div class="card" id="card-youtube">
     <div class="row"><div class="grow"><h3>YouTube bot</h3>
-    <p class="muted">Answers live chat on your YouTube streams. Channel: Garland Streams.</p></div>
+    <p class="muted">Answers live chat on your YouTube streams. Channel: Xgo Streams.</p></div>
     <span class="pill" id="pill-youtube">ON</span></div>
     <div class="row">
       <button type="button" id="toggle-youtube" onclick="toggleBot('youtube')">Switch OFF</button>
@@ -171,7 +171,7 @@
 
   <div class="card" id="card-discord">
     <div class="row"><div class="grow"><h3>Discord bot</h3>
-    <p class="muted">Answers commands in your Discord server. Server: Garland Community.</p></div>
+    <p class="muted">Answers commands in your Discord server. Server: Xgo Community.</p></div>
     <span class="pill off" id="pill-discord">OFF</span></div>
     <div class="row">
       <button type="button" id="toggle-discord" onclick="toggleBot('discord')">Switch ON</button>
@@ -269,7 +269,7 @@
       <button type="button" class="ghost" onclick="showAppPage('help')">Help &amp; Privacy</button>
     </div>
   </div>
-  <footer>Garland Bot Manager v1.3.2 — Garland. Works offline. See README.md and API.md for honest limits.</footer>
+  <footer>Xgo Bot Manager v1.3.2 — Xgo. Works offline. See README.md and API.md for honest limits.</footer>
 </div>
 
 <!-- ============ HELP ============ -->
@@ -332,7 +332,7 @@ var replies = {
     { cmd: '!help', text: 'Try !hello, !song, !socials or !uptime.' }
   ],
   discord: [
-    { cmd: '!hello', text: "G'day! Welcome to the Garland Community server." },
+    { cmd: '!hello', text: "G'day! Welcome to the Xgo Community server." },
     { cmd: '!socials', text: 'Find me on YouTube, Kick and Discord — links in the channel description.' },
     { cmd: '!rules', text: 'Be kind, no spam, no spoilers without a warning. Mods have the final say.' },
     { cmd: '!help', text: 'Try !hello, !socials or !rules.' }
